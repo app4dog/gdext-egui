@@ -73,6 +73,10 @@ pub struct EguiBridge {
     /// A object that root region is being synced.
     root_region_sync: Cell<Option<Gd<WeakRef>>>,
 
+    /// Whether we asked the platform to show its on-screen keyboard (Android/iOS/Web).
+    /// egui reports `PlatformOutput::ime` every frame, so only act on transitions.
+    virtual_keyboard_shown: Cell<bool>,
+
     /// callbacks for widgets rendering.
     widget_callbacks_first: RefCell<Vec<(i32, Box<FnWidgetCallback>)>>,
     widget_callbacks_last: RefCell<Vec<(i32, Box<FnWidgetCallback>)>>,

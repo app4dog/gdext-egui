@@ -502,12 +502,27 @@ impl EguiBridge {
             .and_then(|x| x.painter.get_window())
             .expect("A painter should be spawned under any valid window!");
 
+        let ime_wanted = output.platform_output.ime.is_some();
         if let Some(ime) = output.platform_output.ime.take() {
             // XXX: Is calling this every frame safe?
             gd_wnd.set_ime_active(true);
             gd_wnd.set_ime_position(ime.cursor_rect.min.to_alternative());
         } else {
             gd_wnd.set_ime_active(false);
+        }
+
+        // On touch platforms the OS keyboard only appears when explicitly requested;
+        // `set_ime_active` alone does nothing on Android. Show/hide it on focus transitions.
+        if ime_wanted != self.virtual_keyboard_shown.get() {
+            let mut ds = DisplayServer::singleton();
+            if ds.has_feature(godot::classes::display_server::Feature::VIRTUAL_KEYBOARD) {
+                if ime_wanted {
+                    ds.virtual_keyboard_show("");
+                } else {
+                    ds.virtual_keyboard_hide();
+                }
+            }
+            self.virtual_keyboard_shown.set(ime_wanted);
         }
 
         // Handle platform outputs accumulated from all viewports.
